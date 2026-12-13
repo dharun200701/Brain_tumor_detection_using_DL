@@ -1,161 +1,501 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Brain Tumor Detection AI</title>
-
+    <meta name="theme-color" content="#080F1E">
+    <title>NeuroScan AI | Brain MRI Analysis</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%233B82F6'/><path d='M32 14v36M14 32h36' stroke='%2322D3EE' stroke-width='6'/></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
-        rel="stylesheet">
 </head>
-
 <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
 
-<div class="background"></div>
-
-<div class="container">
-
-    <!-- HEADER -->
-    <div class="header">
-
-        <h1>🧠 Brain Tumor Detection</h1>
-
-        <p>
-            AI-Powered MRI Analysis using Deep Learning & Explainable AI (Grad-CAM)
-        </p>
-
-    </div>
-
-
-    <!-- MRI UPLOAD -->
-    <div class="upload-card">
-
-        <input type="file" id="imageInput" accept="image/*">
-
-        <button onclick="uploadImage()">
-            🔍 Analyze MRI
-        </button>
-
-    </div>
-
-
-    <!-- MRI + PREDICTION -->
-    <div class="cards">
-
-        <!-- UPLOADED MRI -->
-        <div class="card">
-
-            <h2>Uploaded MRI</h2>
-
-            <img id="preview" alt="Uploaded MRI">
-
+    <aside class="sidebar" id="sidebar" aria-label="Primary navigation">
+        <div class="sidebar-brand">
+            <div class="brand-mark" aria-hidden="true">
+                <i data-lucide="brain-circuit"></i>
+            </div>
+            <div>
+                <strong>NeuroScan</strong>
+                <span>AI</span>
+            </div>
         </div>
 
+        <nav class="sidebar-nav">
+            <span class="nav-label">Workspace</span>
+            <button class="nav-item active" type="button" data-page="dashboard">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </button>
+            <button class="nav-item" type="button" data-page="analysis">
+                <i data-lucide="scan-line"></i>
+                <span>MRI Analysis</span>
+            </button>
+            <button class="nav-item" type="button" data-page="assistant">
+                <i data-lucide="message-square-text"></i>
+                <span>AI Assistant</span>
+            </button>
+            <button class="nav-item" type="button" data-page="about">
+                <i data-lucide="info"></i>
+                <span>About Model</span>
+            </button>
+        </nav>
 
-        <!-- PREDICTION -->
-        <div class="card">
+        <div class="sidebar-footer">
+            <div class="privacy-note">
+                <i data-lucide="shield-check"></i>
+                <div>
+                    <strong>Private analysis</strong>
+                    <span>Images are processed by the local Flask API.</span>
+                </div>
+            </div>
+            <div class="profile-card">
+                <div class="profile-avatar">NS</div>
+                <div>
+                    <strong>NeuroScan User</strong>
+                    <span>Medical AI workspace</span>
+                </div>
+            </div>
+        </div>
+    </aside>
 
-            <h2>Prediction Result</h2>
+    <button class="sidebar-overlay" id="sidebarOverlay" type="button" aria-label="Close navigation"></button>
 
-            <div class="result-box">
+    <main class="app-shell">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="icon-button menu-button" id="menuButton" type="button" aria-label="Open navigation">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div>
+                    <span class="eyebrow">NeuroScan AI workspace</span>
+                    <strong id="pageTitle">Dashboard overview</strong>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <div class="status-chip" id="modelStatusChip">
+                    <span class="status-dot"></span>
+                    <span>Model: checking</span>
+                </div>
+                <button class="icon-button" type="button" aria-label="Open AI assistant" data-page-link="assistant">
+                    <i data-lucide="sparkles"></i>
+                </button>
+            </div>
+        </header>
 
-                <h1 id="result">Waiting...</h1>
-
-                <div class="progress">
-
-                    <div id="confidence-fill"></div>
-
+        <div class="page-container">
+            <section class="page active" id="dashboard-page" data-page-name="dashboard">
+                <div class="welcome-panel">
+                    <div class="welcome-copy">
+                        <span class="welcome-kicker"><i data-lucide="activity"></i> Medical AI dashboard</span>
+                        <h1>Welcome to NeuroScan AI</h1>
+                        <p>AI-powered brain MRI analysis and intelligent assistance.</p>
+                        <div class="welcome-actions">
+                            <button class="button button-primary" type="button" data-page-link="analysis">
+                                <i data-lucide="scan-line"></i>
+                                Start New Analysis
+                            </button>
+                            <button class="button button-secondary" type="button" data-page-link="assistant">
+                                <i data-lucide="message-circle"></i>
+                                Ask AI Assistant
+                            </button>
+                        </div>
+                    </div>
+                    <div class="welcome-visual" aria-hidden="true">
+                        <div class="scan-orbit orbit-one"></div>
+                        <div class="scan-orbit orbit-two"></div>
+                        <i data-lucide="brain-circuit"></i>
+                        <span class="scan-pulse"></span>
+                    </div>
                 </div>
 
-                <p id="confidence-text">
-                    Confidence: 0%
-                </p>
+                <div class="stats-grid" aria-label="Current application status">
+                    <article class="stat-card">
+                        <div class="stat-icon blue"><i data-lucide="cpu"></i></div>
+                        <div>
+                            <span>Model status</span>
+                            <strong id="dashboardModelStatus">Checking...</strong>
+                            <small>Brain tumor classifier</small>
+                        </div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-icon cyan"><i data-lucide="bot"></i></div>
+                        <div>
+                            <span>AI assistant</span>
+                            <strong id="dashboardAssistantStatus">Checking...</strong>
+                            <small>Groq integration</small>
+                        </div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-icon teal"><i data-lucide="file-check-2"></i></div>
+                        <div>
+                            <span>Latest analysis</span>
+                            <strong id="dashboardLatestStatus">Not started</strong>
+                            <small id="dashboardLatestDetail">Upload an MRI to begin</small>
+                        </div>
+                    </article>
+                </div>
 
-            </div>
+                <div class="dashboard-grid">
+                    <section class="panel recent-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <span class="section-kicker">Current session</span>
+                                <h2>Recent MRI analysis</h2>
+                            </div>
+                            <button class="text-button" type="button" data-page-link="analysis">
+                                View workspace <i data-lucide="arrow-up-right"></i>
+                            </button>
+                        </div>
+                        <div class="recent-content" id="dashboardRecentEmpty">
+                            <div class="empty-state">
+                                <div class="empty-icon"><i data-lucide="scan-line"></i></div>
+                                <h3>No MRI analyzed yet</h3>
+                                <p>Your latest classification and Grad-CAM result will appear here.</p>
+                                <button class="button button-primary" type="button" data-page-link="analysis">
+                                    Upload MRI scan
+                                </button>
+                            </div>
+                        </div>
+                        <div class="recent-result hidden" id="dashboardRecentResult">
+                            <div class="recent-image-wrap">
+                                <img id="dashboardRecentImage" alt="Latest uploaded MRI scan">
+                            </div>
+                            <div class="recent-result-copy">
+                                <span class="status-badge success"><i data-lucide="circle-check"></i> Analysis complete</span>
+                                <span class="result-label">Latest classification</span>
+                                <h3 id="dashboardRecentPrediction">—</h3>
+                                <p id="dashboardRecentConfidence">Confidence unavailable</p>
+                                <button class="text-button" type="button" data-page-link="analysis">
+                                    Open full result <i data-lucide="arrow-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </section>
 
+                    <div class="dashboard-side">
+                        <section class="panel assistant-preview">
+                            <div class="preview-header">
+                                <div class="assistant-avatar"><i data-lucide="bot"></i></div>
+                                <div>
+                                    <span class="section-kicker">AI assistant</span>
+                                    <h2>Brain health guidance</h2>
+                                </div>
+                            </div>
+                            <p>Ask general questions about brain tumors, MRI imaging, or how to interpret an AI result.</p>
+                            <div class="preview-message">
+                                <i data-lucide="sparkles"></i>
+                                <span>Responses are informational and not medical diagnoses.</span>
+                            </div>
+                            <button class="button button-secondary full-width" type="button" data-page-link="assistant">
+                                Open AI Assistant <i data-lucide="arrow-right"></i>
+                            </button>
+                        </section>
+
+                        <section class="panel model-card">
+                            <div class="model-card-top">
+                                <span class="model-icon"><i data-lucide="network"></i></span>
+                                <span class="status-badge">Binary classifier</span>
+                            </div>
+                            <h2>Brain tumor classifier</h2>
+                            <p>Uses a trained deep-learning model and Grad-CAM to support explainable MRI analysis.</p>
+                            <button class="text-button" type="button" data-page-link="about">
+                                Learn about the model <i data-lucide="arrow-right"></i>
+                            </button>
+                        </section>
+                    </div>
+                </div>
+            </section>
+
+            <section class="page" id="analysis-page" data-page-name="analysis">
+                <div class="page-heading">
+                    <div>
+                        <span class="section-kicker">MRI analysis workspace</span>
+                        <h1>Analyze a brain MRI scan</h1>
+                        <p>Upload a single MRI image to receive a model classification and Grad-CAM visualization.</p>
+                    </div>
+                    <span class="privacy-chip"><i data-lucide="lock-keyhole"></i> Local API processing</span>
+                </div>
+
+                <div class="analysis-grid">
+                    <section class="panel upload-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <span class="section-kicker">Step 1</span>
+                                <h2>Upload MRI image</h2>
+                            </div>
+                            <span class="step-badge">JPG / PNG</span>
+                        </div>
+
+                        <div class="drop-zone" id="dropZone" tabindex="0" role="button" aria-label="Upload an MRI image">
+                            <input type="file" id="imageInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png" hidden>
+                            <div class="upload-illustration">
+                                <i data-lucide="scan-line"></i>
+                                <span class="upload-orbit"></span>
+                            </div>
+                            <h3>Drag & drop your MRI scan</h3>
+                            <p>or browse your device to select an image</p>
+                            <button class="button button-secondary" id="browseButton" type="button">
+                                <i data-lucide="folder-open"></i>
+                                Browse files
+                            </button>
+                            <small>Accepted: JPG or PNG · Maximum size: 10 MB</small>
+                        </div>
+
+                        <div class="selected-file hidden" id="selectedFile">
+                            <div class="file-icon"><i data-lucide="image"></i></div>
+                            <div class="file-copy">
+                                <strong id="fileName">MRI scan</strong>
+                                <span id="fileMeta">Ready to analyze</span>
+                            </div>
+                            <button class="icon-button danger" id="removeFileButton" type="button" aria-label="Remove selected MRI">
+                                <i data-lucide="trash-2"></i>
+                            </button>
+                        </div>
+
+                        <div class="preview-frame hidden" id="previewFrame">
+                            <img id="preview" alt="Selected MRI scan preview">
+                            <div class="preview-label"><i data-lucide="image"></i> MRI preview</div>
+                        </div>
+
+                        <button class="button button-primary analyze-button" id="analyzeButton" type="button" disabled>
+                            <i data-lucide="sparkles"></i>
+                            <span>Analyze MRI Scan</span>
+                        </button>
+                        <div class="processing hidden" id="processingIndicator" aria-live="polite">
+                            <span class="spinner"></span>
+                            <div>
+                                <strong>Analyzing MRI scan</strong>
+                                <span>Running classification and Grad-CAM...</span>
+                            </div>
+                        </div>
+                        <div class="inline-error hidden" id="analysisError" role="alert">
+                            <i data-lucide="circle-alert"></i>
+                            <span></span>
+                        </div>
+                    </section>
+
+                    <section class="panel result-panel">
+                        <div class="panel-heading">
+                            <div>
+                                <span class="section-kicker">Step 2</span>
+                                <h2>Prediction result</h2>
+                            </div>
+                            <span class="status-badge" id="analysisStatusBadge">Waiting for scan</span>
+                        </div>
+
+                        <div class="result-empty" id="resultEmpty">
+                            <div class="result-empty-icon"><i data-lucide="file-search"></i></div>
+                            <h3>Analysis results appear here</h3>
+                            <p>Select a MRI image and run the analysis to view the model classification.</p>
+                        </div>
+
+                        <div class="result-content hidden" id="resultContent">
+                            <div class="result-summary">
+                                <div>
+                                    <span class="result-label">Predicted classification</span>
+                                    <h3 id="predictionResult">—</h3>
+                                </div>
+                                <div class="confidence-ring" id="confidenceRing">
+                                    <span id="confidenceValue">—</span>
+                                    <small>confidence</small>
+                                </div>
+                            </div>
+                            <div class="confidence-track">
+                                <span id="confidenceFill"></span>
+                            </div>
+                            <p class="result-disclaimer">
+                                <i data-lucide="info"></i>
+                                This output is a model classification, not a confirmed medical diagnosis.
+                            </p>
+                        </div>
+                    </section>
+                </div>
+
+                <section class="panel gradcam-panel">
+                    <div class="panel-heading gradcam-heading">
+                        <div>
+                            <span class="section-kicker">Explainable AI</span>
+                            <h2>Grad-CAM visualization</h2>
+                            <p>Compare the original MRI with the model attention heatmap.</p>
+                        </div>
+                        <span class="status-badge" id="gradcamStatus">Awaiting analysis</span>
+                    </div>
+                    <div class="visualization-grid">
+                        <article class="image-card">
+                            <div class="image-card-heading">
+                                <span><i data-lucide="image"></i> Original MRI</span>
+                                <small>Uploaded image</small>
+                            </div>
+                            <div class="medical-image-frame">
+                                <div class="image-placeholder" id="originalPlaceholder">
+                                    <i data-lucide="scan-line"></i>
+                                    <span>Original image preview</span>
+                                </div>
+                                <img id="originalResultImage" class="hidden" alt="Original MRI result">
+                            </div>
+                        </article>
+                        <article class="image-card">
+                            <div class="image-card-heading">
+                                <span><i data-lucide="flame"></i> Model attention</span>
+                                <small>Grad-CAM overlay</small>
+                            </div>
+                            <div class="medical-image-frame">
+                                <div class="image-placeholder" id="heatmapPlaceholder">
+                                    <i data-lucide="layers-3"></i>
+                                    <span>Attention map preview</span>
+                                </div>
+                                <img id="heatmap" class="hidden" alt="Grad-CAM heatmap visualization">
+                            </div>
+                        </article>
+                    </div>
+                    <div class="gradcam-note">
+                        <i data-lucide="lightbulb"></i>
+                        <p><strong>How to read it:</strong> Warmer colors indicate regions that had greater influence on the model's classification. This visualization supports interpretation but does not replace clinical review.</p>
+                    </div>
+                </section>
+            </section>
+
+            <section class="page" id="assistant-page" data-page-name="assistant">
+                <div class="assistant-page-heading">
+                    <div>
+                        <span class="section-kicker">Educational AI companion</span>
+                        <h1>Your AI Brain Health Assistant</h1>
+                        <p>Ask questions and explore general information about brain tumors, MRI imaging, and related topics.</p>
+                    </div>
+                    <div class="assistant-safety">
+                        <i data-lucide="shield-check"></i>
+                        <span>Informational guidance only — not a medical diagnosis</span>
+                    </div>
+                </div>
+
+                <div class="assistant-layout">
+                    <aside class="suggestions-panel">
+                        <div class="suggestions-heading">
+                            <i data-lucide="sparkles"></i>
+                            <div>
+                                <h2>Suggested questions</h2>
+                                <p>Choose a prompt or write your own.</p>
+                            </div>
+                        </div>
+                        <button class="suggestion" type="button" data-prompt="What are common types of brain tumors?">
+                            <i data-lucide="circle-help"></i>
+                            <span>What are common types of brain tumors?</span>
+                        </button>
+                        <button class="suggestion" type="button" data-prompt="What is a brain MRI?">
+                            <i data-lucide="scan-line"></i>
+                            <span>What is a brain MRI?</span>
+                        </button>
+                        <button class="suggestion" type="button" data-prompt="How does Grad-CAM work?">
+                            <i data-lucide="flame"></i>
+                            <span>How does Grad-CAM work?</span>
+                        </button>
+                        <button class="suggestion" type="button" data-prompt="What does the model prediction mean?">
+                            <i data-lucide="brain"></i>
+                            <span>What does the model prediction mean?</span>
+                        </button>
+                        <div class="context-card" id="chatContextCard">
+                            <i data-lucide="file-check-2"></i>
+                            <div>
+                                <strong>No analysis context</strong>
+                                <span>Run an MRI analysis to share its classification with the assistant.</span>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <section class="chat-panel">
+                        <div class="chat-header">
+                            <div class="chat-avatar"><i data-lucide="bot"></i></div>
+                            <div>
+                                <strong>NeuroScan Assistant</strong>
+                                <span><b></b> Educational AI</span>
+                            </div>
+                            <button class="icon-button" id="clearChatButton" type="button" aria-label="Clear conversation">
+                                <i data-lucide="rotate-ccw"></i>
+                            </button>
+                        </div>
+                        <div class="chat-messages" id="chatMessages" aria-live="polite">
+                            <div class="chat-message bot-message">
+                                <div class="message-avatar"><i data-lucide="bot"></i></div>
+                                <div class="message-bubble">
+                                    <span>NeuroScan Assistant</span>
+                                    <p>Hello! I’m your educational AI assistant. Ask me about brain tumors, MRI imaging, Grad-CAM, or what a model prediction means.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chat-disclaimer">
+                            <i data-lucide="info"></i>
+                            Responses are for general information and should not replace professional medical advice.
+                        </div>
+                        <form class="chat-form" id="chatForm">
+                            <label class="sr-only" for="chatInput">Ask the AI assistant</label>
+                            <textarea id="chatInput" rows="1" placeholder="Ask about brain tumors, MRI imaging, or Grad-CAM..." autocomplete="off"></textarea>
+                            <button class="send-button" id="sendButton" type="submit" aria-label="Send message">
+                                <i data-lucide="send"></i>
+                            </button>
+                        </form>
+                    </section>
+                </div>
+            </section>
+
+            <section class="page" id="about-page" data-page-name="about">
+                <div class="page-heading">
+                    <div>
+                        <span class="section-kicker">Model overview</span>
+                        <h1>About the NeuroScan model</h1>
+                        <p>A transparent overview of the existing brain tumor classifier and explainable AI workflow.</p>
+                    </div>
+                </div>
+
+                <div class="about-grid">
+                    <section class="panel about-main">
+                        <div class="about-icon"><i data-lucide="brain-circuit"></i></div>
+                        <h2>Binary brain MRI classification</h2>
+                        <p>The application uses the existing trained TensorFlow/Keras model to classify a resized and normalized 224 × 224 RGB MRI image as <strong>Tumor</strong> or <strong>No Tumor</strong>.</p>
+                        <div class="model-flow">
+                            <div><span>01</span><strong>Upload</strong><small>JPG or PNG MRI image</small></div>
+                            <i data-lucide="arrow-right"></i>
+                            <div><span>02</span><strong>Preprocess</strong><small>Resize to 224 × 224</small></div>
+                            <i data-lucide="arrow-right"></i>
+                            <div><span>03</span><strong>Classify</strong><small>Existing model output</small></div>
+                            <i data-lucide="arrow-right"></i>
+                            <div><span>04</span><strong>Explain</strong><small>Grad-CAM heatmap</small></div>
+                        </div>
+                    </section>
+
+                    <section class="panel">
+                        <h2>Important limitations</h2>
+                        <div class="limitation-list">
+                            <div><i data-lucide="circle-alert"></i><p>A model classification is not a confirmed medical diagnosis.</p></div>
+                            <div><i data-lucide="circle-alert"></i><p>Confidence reflects the model output and should not be interpreted as clinical certainty.</p></div>
+                            <div><i data-lucide="circle-alert"></i><p>Grad-CAM highlights influential regions, but it does not identify a tumor or provide a clinical interpretation.</p></div>
+                            <div><i data-lucide="circle-alert"></i><p>Qualified healthcare professionals should review MRI findings and medical context.</p></div>
+                        </div>
+                    </section>
+
+                    <section class="panel about-tech">
+                        <h2>Technology in use</h2>
+                        <div class="tech-chips">
+                            <span><i data-lucide="box"></i> TensorFlow / Keras</span>
+                            <span><i data-lucide="server"></i> Flask API</span>
+                            <span><i data-lucide="flame"></i> Grad-CAM</span>
+                            <span><i data-lucide="bot"></i> Groq AI</span>
+                            <span><i data-lucide="code-2"></i> HTML / CSS / JS</span>
+                        </div>
+                    </section>
+                </div>
+            </section>
         </div>
+    </main>
 
-    </div>
+    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-
-    <!-- GRAD-CAM -->
-    <div class="heatmap-card">
-
-        <h2>🧠 Explainable AI (Grad-CAM)</h2>
-
-        <p>
-            Visual explanation of the region used by the AI model.
-        </p>
-
-        <img id="heatmap" alt="Grad-CAM Heatmap">
-
-    </div>
-
-
-    <!-- AI CHATBOT -->
-    <div class="chatbot-card">
-
-        <h2>🤖 AI Medical Assistant</h2>
-
-        <p class="chatbot-description">
-            Ask questions about brain tumors, MRI scans, symptoms,
-            treatment options, or your AI prediction.
-        </p>
-
-
-        <!-- CHAT MESSAGES -->
-        <div id="chatMessages" class="chat-messages">
-
-            <div class="chat-message bot-message">
-
-                <strong>🤖 AI Assistant</strong>
-
-                <p>
-                    Hello! I am an educational AI assistant.
-                    You can ask me questions about brain tumors,
-                    MRI scans, symptoms, and general medical information.
-                </p>
-
-            </div>
-
-        </div>
-
-
-        <!-- CHAT INPUT -->
-        <div class="chat-input-area">
-
-            <input
-                type="text"
-                id="chatInput"
-                placeholder="Ask something about brain tumors..."
-                autocomplete="off"
-            >
-
-            <button onclick="sendMessage()">
-                💬 Send
-            </button>
-
-        </div>
-
-    </div>
-
-
-    <!-- FOOTER -->
-    <footer>
-
-        Developed using CNN • MobileNetV2 • Flask • Grad-CAM • Groq AI
-
-    </footer>
-
-</div>
-
-
-<script src="script.js"></script>
-
+    <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+    <script src="script.js"></script>
 </body>
-
 </html>
